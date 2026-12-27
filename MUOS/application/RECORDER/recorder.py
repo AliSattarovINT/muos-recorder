@@ -165,6 +165,7 @@ class Audio:
     def __init__(self,c,path=None,offset=0):
         self.c=c
         self.play=path
+        self.input_name=''
         self.offset=offset
         self.path=None
         self.rate=c['Rate Hz']
@@ -208,6 +209,7 @@ class Audio:
             else:
                 dev,name=microphone()
                 if not dev:raise OSError('Connect USB mic')
+                self.input_name='EarPods' if 'earpods' in name.lower() else name[:13]
                 src=sp.Popen(['pw-record','--target='+source(dev),'--channels=1','--rate='+str(rate),'--format=s16','--latency=40ms','-'],stdout=sp.PIPE,bufsize=0)
                 if c['Monitor']:
                     monitor=sp.Popen(['pw-play','--target='+source(dev,True),'--channels=1','--rate='+str(rate),'--format=s16','--latency=40ms','-'],stdin=sp.PIPE,bufsize=0)
@@ -498,7 +500,7 @@ def main():
                 continue
             drawn=state if not a and page=='list' else None
             screen.fill((12,21,34))
-            label('REC 2.0.1',18,24,mint)
+            label('REC 2.0.2',18,24,mint)
             label('BAT %s%%'%(charge if charge>=0 else '--'),18,180,red if charge<=15 else mint)
             label(c['Storage']+' '+left,18,390)
             box(24,49,590,2)
@@ -552,6 +554,9 @@ def main():
                 for j,h in enumerate(tuple(a.trace)):box(24+8*j,245-h*2,5,4*h,(94,203,191))
                 label(a.play.name if a.play else '%s  %+d dB   %s'%(c['Mode'],c['Gain dB'],c['Format']),316)
                 if a.path and a.path.exists():label('%.2f MB'%(a.path.stat().st_size/1e6),352)
+                if not a.play and a.input_name:
+                    source_text='%d Hz  %s'%(a.rate,a.input_name)
+                    label(source_text,352,616-16*len(source_text),mint)
                 label('A Record' if mode=='ARMED' else 'A Pause/Resume   B Stop',402,24,mint)
                 label('Left/Right Seek' if a.play else 'L1/R1 Gain    B Stop & Save',442)
             else:

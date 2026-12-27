@@ -1,22 +1,22 @@
 # RECORDER for muOS
 
-**A pocket voice recorder for the Anbernic RG35XX SP** · v2.0.1 · **Author: Ali Sattarov**
+**A pocket voice recorder for the Anbernic RG35XX SP** · v2.0.2 · **Author: Ali Sattarov**
 
-**[Download RECORDER 2.0.1 for muOS](https://github.com/AliSattarovINT/muos-recorder/releases/download/v2.0.1/RECORDER-2.0.1-muOS.zip)** · [Installation](#install) · [Controls](#controls) · [Azərbaycan dilində](#azərbaycan-dilində)
+**[Download RECORDER 2.0.2 for muOS](https://github.com/AliSattarovINT/muos-recorder/releases/download/v2.0.2/RECORDER-2.0.2-muOS.zip)** · [Installation](#install) · [Controls](#controls) · [Azərbaycan dilində](#azərbaycan-dilində)
 
 Plug in a USB-C microphone, press **A** to record, then **B** to save. Press **X** to hear the take. RECORDER puts a live peak meter, a waveform and the remaining recording time on the handheld’s screen. Recordings stay on your SD card.
 
 ## On the RG35XX SP
 
-<p align="center">
-  <img src="docs/screenshots/playback.png" width="640" alt="RECORDER playing a voice memo with a live dBFS meter, peak marker and waveform">
-</p>
+| Recording with Apple USB-C EarPods | Playback |
+|:---:|:---:|
+| [![Live EarPods recording at 48000 Hz with a dBFS meter and waveform](docs/screenshots/recording.png)](docs/screenshots/recording.png) | [![Voice memo playback with peak marker](docs/screenshots/playback.png)](docs/screenshots/playback.png) |
 
 | Recording library | Settings |
 |:---:|:---:|
 | [![Recording list showing duration, size and free recording time](docs/screenshots/library.png)](docs/screenshots/library.png) | [![Settings for gain, limiter, filters, storage, format and pre-record](docs/screenshots/settings.png)](docs/screenshots/settings.png) |
 
-Captured directly on an Anbernic RG35XX SP running RECORDER 2.0.1 with sample files. The library shows **No mic** because the USB microphone was unplugged. You can still browse and play saved takes.
+Captured on an Anbernic RG35XX SP. The live recording screen in 2.0.2 shows the active microphone beside the sample rate. The other screens show 2.0.1 with sample files. You can still browse and play takes when the library shows **No mic**.
 
 ## What you can record
 
@@ -34,7 +34,7 @@ Other devices and firmware builds are unverified. The 3.5 mm jack exposed playba
 
 ## Install
 
-1. Download **RECORDER-2.0.1-muOS.zip** from Releases and extract it on your computer. Back up your card first.
+1. Download **RECORDER-2.0.2-muOS.zip** from Releases and extract it on your computer. Back up your card first.
 2. Copy the **RECORDER** folder from `MUOS/application/` into the same path on SD1. Keep the existing MUOS folder and other apps. On an upgrade, preserve your own `settings.json`.
 3. If USB capture already works, skip the driver. If it doesn’t, see [USB audio setup](#usb-audio-setup) below.
 4. Safely eject the card, boot muOS and open **Applications → RECORDER**. Connect your microphone. Its name should appear beside the sample rate.
