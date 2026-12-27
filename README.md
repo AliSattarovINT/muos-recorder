@@ -123,9 +123,22 @@ For a first take, try **Voice · WAV · 48000 Hz**. Check that the input name ap
 
 ## Azərbaycan dilində
 
-**RECORDER** Anbernic RG35XX SP konsolunu cib diktofonuna çevirən muOS tətbiqidir. USB-C mikrofonla səsli qeydləri, müsahibələri və məşqləri WAV və ya MP3 formatında saxlaya bilərsiniz. Yazılar seçdiyiniz SD kartda qalır. Səs yazmaq üçün internet tələb olunmur.
+**Salam, xoş gəlmisiniz!**
 
-**A** ilə yazıya başlayın, **B** ilə saxlayın, **X** ilə dinləyin. **START** menyusunda mikrofon səviyyəsini, formatı və yaddaş kartını seçin.
+Bu balaca konsolun ekranı da var, düymələri də, üstəlik, iki yaddaş kartı üçün yeri var. Bir gün düşündüm ki, görəsən, qulaqlığımı qoşub bununla səs də yaza bilərəm? **RECORDER** elə bu sualdan yarandı.
+
+Özüm azərbaycanlıyam. Ona görə də bu balaca konsolda menyunu açıb hər şeyi öz dilimizdə görməyin mənim üçün ayrı bir ləzzəti var. Siz də tətbiqi Azərbaycan dilində işlətmək istəsəniz, **START** düyməsini basın, **Language** bölməsində **← / →** ilə **Azərbaycan dili** seçimini tapıb **A** ilə təsdiqləyin.
+
+İstər ağlınıza gələn bir fikri unutmadan səslə qeyd edin, istər musiqi məşqinizi yazıb sonra qulaq asın. Bunun üçün Anbernic RG35XX SP-yə uyğun USB-C mikrofon və ya mikrofonlu qulaqlıq qoşun. Mən özüm Apple USB-C EarPods ilə sınaqdan keçirmişəm.
+
+İlk dəfə yoxlayanda ekranda **48000 Hz** yazısının yanında mikrofonun adını axtarın. Adı görünürsə, **A** düyməsini basıb bir-iki kəlmə deyin. Danışdıqca ekrandakı səs göstəricisi hərəkət edəcək. **B** ilə yazını dayandırın. Yazı yadda saxlanandan sonra onu siyahıdan seçib **X** ilə dinləyin.
+
+**START** menyusundan mikrofonun həssaslığını tənzimləyə, yazının formatını (WAV və ya MP3) və hansı karta yazılacağını seçə bilərsiniz. Yazılarınız öz yaddaş kartınızda qalır. İnternetə də ehtiyac yoxdur.
+
+Bu balaca konsolla nələr yazdığınızı bilmək mənə də maraqlıdır. Vaxtınız olsa, [burada mənə yazın](https://github.com/AliSattarovINT/muos-recorder/issues). Nəsə ürəyinizcə olmasa, onu da çəkinmədən deyin.
+
+**Xoş günlərdə işlədəsiniz!**<br>
+Əli Səttarov
 
 ## Author and credits
 
