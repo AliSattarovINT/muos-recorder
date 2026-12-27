@@ -1,8 +1,8 @@
 # RECORDER for muOS
 
-**A pocket voice recorder for the Anbernic RG35XX SP** · v2.0.2 · **Author: Ali Sattarov**
+**A pocket voice recorder for the Anbernic RG35XX SP** · v2.1.0 · **Author: Ali Sattarov**
 
-**[Download RECORDER 2.0.2 for muOS](https://github.com/AliSattarovINT/muos-recorder/releases/download/v2.0.2/RECORDER-2.0.2-muOS.zip)** · [Installation](#install) · [Controls](#controls) · [Azərbaycan dilində](#azərbaycan-dilində)
+**[Download RECORDER 2.1.0](https://github.com/AliSattarovINT/muos-recorder/releases/download/v2.1.0/RECORDER-2.1.0-muOS.zip)** · [Installation](#install) · [Controls](#controls) · [Azərbaycan dilində](#azərbaycan-dilində)
 
 Plug in a USB-C microphone, press **A** to record, then **B** to save. Press **X** to hear the take. RECORDER puts a live peak meter, a waveform and the remaining recording time on the handheld’s screen. Recordings stay on your SD card.
 
@@ -16,7 +16,18 @@ Plug in a USB-C microphone, press **A** to record, then **B** to save. Press **X
 |:---:|:---:|
 | [![Recording list showing duration, size and free recording time](docs/screenshots/library.png)](docs/screenshots/library.png) | [![Settings for gain, limiter, filters, storage, format and pre-record](docs/screenshots/settings.png)](docs/screenshots/settings.png) |
 
-Captured on an Anbernic RG35XX SP. The live recording screen in 2.0.2 shows the active microphone beside the sample rate. The other screens show 2.0.1 with sample files. You can still browse and play takes when the library shows **No mic**.
+| Azərbaycan dili | Delete confirmation |
+|:---:|:---:|
+| [![Settings in Azerbaijani](docs/screenshots/az.png)](docs/screenshots/az.png) | [![Confirmation before permanently deleting a recording](docs/screenshots/confirm.png)](docs/screenshots/confirm.png) |
+
+Captured directly on an Anbernic RG35XX SP running RECORDER 2.1.0. The recording screen shows live Apple USB-C EarPods input. The library and playback examples use demo files.
+
+## What changed in 2.1.0
+
+- Preview seven interface languages in Settings and save your choice with **A**.
+- Read durations and file sizes in aligned columns. The selected recording has an amber marker.
+- Follow the larger timer and red recording controls. Button labels change when you pause or resume.
+- Static menus redraw when their contents change. The live meter refreshes up to 20 times per second, independently of the audio sample rate.
 
 ## What you can record
 
@@ -34,13 +45,13 @@ Other devices and firmware builds are unverified. The 3.5 mm jack exposed playba
 
 ## Install
 
-1. Download **RECORDER-2.0.2-muOS.zip** from Releases and extract it on your computer. Back up your card first.
+1. Extract **RECORDER-2.1.0-muOS.zip** on your computer. Back up your card first.
 2. Copy the **RECORDER** folder from `MUOS/application/` into the same path on SD1. Keep the existing MUOS folder and other apps. On an upgrade, preserve your own `settings.json`.
 3. If USB capture already works, skip the driver. If it doesn’t, see [USB audio setup](#usb-audio-setup) below.
 4. Safely eject the card, boot muOS and open **Applications → RECORDER**. Connect your microphone. Its name should appear beside the sample rate.
 5. Make a short test recording. Speak, watch the meter, press **B**, wait for **Saved**, then select the file and press **X**.
 
-The app expects Python 3.11 with audioop, SDL2, SDL2_gfx, PipeWire, wpctl, pw-record, pw-play, aplay, FFmpeg with libmp3lame and ffprobe. It reads the built-in muOS-Keys controller directly.
+The app expects Python 3.11 with audioop, SDL2, SDL2_gfx, SDL2_ttf, Liberation Sans Bold, Noto Sans SC and JP, PipeWire, wpctl, pw-record, pw-play, aplay, FFmpeg with libmp3lame and ffprobe. It reads the built-in muOS-Keys controller directly.
 
 ## USB audio setup
 
@@ -67,17 +78,21 @@ To disable a helper, move its script out of the init folder and reboot. Keep you
 
 ## Controls
 
+In 2.1.0 each button has its own label. Red highlights **Record** and **Stop and save**. The A button changes to **Pause** during recording and **Resume** while paused.
+
+Press **START → Language**, use **← / →** to preview a language, then **A** to save or **B** to cancel. Choose English, Azərbaycan dili, Türkçe, Ελληνικά, Русский, 简体中文 or 日本語. When updating, copy the complete app folder including `languages.py`.
+
 | Button | Action |
 |---|---|
-| A | Record, pause or resume |
-| B | Stop and save, or cancel a menu |
+| A | Start recording from the library. Press again to pause, then once more to resume |
+| B | Stop and save a recording, stop playback or cancel a menu |
 | X | Play the highlighted file |
 | ↑ / ↓ | Browse files or settings |
 | ← / → | Seek during playback or change a setting |
 | L1 / R1 | Adjust digital gain while recording |
 | L2 | Rename a take. Pick characters with ← / →, add with A, erase with X, save with START |
 | R2 | Arm the five-second buffer when enabled |
-| Y | A archives the file. X opens permanent deletion. At “Silim mi?” press A to delete or B to cancel |
+| Y | Open the selected recording’s options. Press **A** to archive it or **X** to open “Delete this recording?” Press **A** again to confirm permanent deletion or **B** to cancel |
 | START | Settings. A saves, B or START cancels |
 | SELECT | Exit |
 

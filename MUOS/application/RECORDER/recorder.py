@@ -1,5 +1,6 @@
 import os, signal, subprocess as sp, shutil, time, re, threading, wave, json, socket, math, queue, select, collections, audioop
 from pathlib import Path
+from languages import LANGS, translate, remaining, error_key
 RESERVE = 64000000
 BATTERY = Path('/sys/class/power_supply/axp2202-battery/capacity')
 HALL = BATTERY.with_name('hallkey')
@@ -61,6 +62,7 @@ def microphone(base=Path('/proc/asound')):
 cfg=Path(__file__).with_name('settings.json')
 profiles={'Voice':(0,80,1),'Concert':(-18,40,1),'Interview':(-3,100,1),'Nature':(3,40,1),'Manual':(0,0,0)}
 options={
+ 'Language':LANGS,
  'Mode':list(profiles),'Gain dB':list(range(-36,13)),'Limiter':[1,0],'Low cut Hz':[80,100,120,0,40],
  'Storage':['SD1','SD2'],'Format':['WAV','MP3 128','MP3 192','MP3 320'],'Rate Hz':[48000,44100],
  'Pre-record s':[0,5],'Monitor':[0,1],'Screen off s':[0,15,30,60],
@@ -284,7 +286,7 @@ class Audio:
                     else:wav.writeframesraw(block)
                     self.frames+=len(block)//2
                 if self.frames>=rate*10800:self.end=True
-        except Exception as e:self.error=str(e)[:36]
+        except Exception as e:self.error=error_key(e,'Audio unavailable')
         finally:
             stopproc(src)
             stopproc(monitor)
@@ -294,7 +296,7 @@ class Audio:
                     else:finish(out)
             except Exception as e:
                 stopproc(out)
-                self.error=str(e)[:36]
+                self.error=error_key(e,'Encoder/output error')
             try:
                 if reader:reader.join(2)
                 if wav:wav.close()
@@ -332,11 +334,27 @@ def main():
     bus.setblocking(False)
     p.init()
     screen=p.window(None,1)
-    mint='#64e6c6'
-    red='#ff866c'
-    def label(text,y,x=24,color='#edf4fa'):
-        p.blit((text[:37],color),(x,y))
-    def box(x,y,w,h,color=(35,65,84)):p.rect(screen,color,(x,y,w,h))
+    gold='#ffca64'
+    red='#ff6864'
+    dim='#aab3be'
+    white='#f4f4ee'
+    def label(text,y,x=24,color=white,width=None,literal=False,scale=1,align='left'):
+        p.blit((text if literal else tr(text),color),(x,y),width,scale,align)
+    def box(x,y,w,h,color=(51,55,61)):p.rect(screen,color,(x,y,w,h))
+    def controls(top,*pairs):
+        box(0,top-12,640,492-top,(24,26,30))
+        box(24,top-12,592,0)
+        for i,(button,text) in enumerate(pairs):
+            x=24+304*(i%2)
+            y=top+33*(i//2)
+            if not button:continue
+            alert=text in ('Record','Stop','Stop and save','Delete permanently','Yes, delete')
+            ink=red if alert else white
+            w=31 if len(button)==1 else 68 if len(button)>3 else 46
+            left=x+(68-w)//2
+            p.g.roundedBoxRGBA(p.r,left,y,left+w,y+25,6,*( (115,37,42) if alert else (55,60,67) ),255)
+            label(button,y+4,left,white,w,True,.81,'center')
+            label(text,y+4,x+82,ink,208,scale=.94)
     lid=Lid()
     c=settings()
     keys=list(options)
@@ -351,6 +369,9 @@ def main():
     asleep=False
     drawn=None
     alphabet=' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_'
+    cursor=0
+    text=''
+    preview=None
     signal.signal(signal.SIGTERM,lambda *_:exit())
     try:
         while True:
@@ -366,7 +387,7 @@ def main():
                         files=sorted((f for f in base.glob('*') if f.suffix.lower() in ('.wav','.mp3') and f.is_file()),key=lambda f:f.stat().st_mtime,reverse=True)
                     except OSError as err:
                         files=[]
-                        note=str(err)
+                        note=error_key(err)
                     idx=min(idx,max(0,len(files)-1))
                 elif not a.play and (free<=RESERVE or 0<=charge<=c['Save at %']):
                     a.error='Auto stop: battery or space'
@@ -410,7 +431,7 @@ def main():
                             if key=='Mode' and draft[key]!='Manual':
                                 draft['Gain dB'],draft['Low cut Hz'],draft['Limiter']=profiles[draft[key]]
                             elif key in ('Gain dB','Limiter','Low cut Hz'):draft['Mode']='Manual'
-                            note='A Save   B Cancel'
+                            note=''
                             preview=info(draft)
                         continue
                     if page=='name':
@@ -472,7 +493,7 @@ def main():
                         draft=c.copy()
                         preview=info(draft)
                         page='settings'
-                        note='A Save   B Cancel'
+                        note=''
                         break
                     elif k in ('A','remote','arm'):
                         if free<=RESERVE or 0<=charge<=c['Save at %']:raise OSError('Battery or space low')
@@ -490,92 +511,117 @@ def main():
                             page='remove'
                             break
                         if k=='name':page='name';text='';cursor=1;note='';break
-                except (ValueError,OSError) as err:note=str(err)[:36]
+                except (ValueError,OSError) as err:note=error_key(err)
             if dark or asleep:
                 time.sleep(.21)
                 continue
-            state=(page,idx,row,note,refresh,cache.version)
-            if not a and page=='list' and drawn==state:
+            state=(page,idx,row,note,charge,left,mic_name,cache.version,len(files),tuple(files[idx//6*6:idx//6*6+6]),
+                   tuple(draft.values()) if page=='settings' else None,preview,cursor,text)
+            if not a and drawn==state:
                 time.sleep(.075)
                 continue
-            drawn=state if not a and page=='list' else None
-            screen.fill((12,21,34))
-            label('REC 2.0.2',18,24,mint)
-            label('BAT %s%%'%(charge if charge>=0 else '--'),18,180,red if charge<=15 else mint)
-            label(c['Storage']+' '+left,18,390)
-            box(24,49,590,2)
+            drawn=state if not a else None
+            lang=(draft if page=='settings' else c)['Language']
+            p.language=lang
+            def tr(key):return translate(key,lang)
+            screen.fill((15,16,19))
+            for i,h in enumerate((4,9,13,6,10,4)):
+                box(24+5*i,25-h,2,h*2,(255,98,93))
+            label('RECORDER',17,64,white)
+            label('2.1.0',18,183,dim,scale=.78)
+            label(c['Storage']+'   '+remaining(left,lang),17,244,dim,238,scale=.88,align='right')
+            label('%s%%'%(charge if charge>=0 else '--'),17,490,red if charge<=15 else white,72,scale=.9,align='right')
+            box(574,17,37,16,(115,121,128))
+            box(576,19,33,12,(15,16,19))
+            box(613,22,2,6,(115,121,128))
+            if charge>0:box(578,21,max(1,int(charge*.29)),8,(255,104,100) if charge<=15 else (222,226,229))
+            box(24,49,592,0)
             if page=='settings':
-                label('SETTINGS     %02d / %02d'%(row+1,len(keys)),68,24,mint)
+                label('SETTINGS',64,24,gold)
+                label('%02d / %02d'%(row+1,len(keys)),64,460,dim,156,scale=.85,align='right')
                 for i,key in enumerate(keys):
-                    y=102+i*24
-                    if i==row:box(16,y-4,604,22)
+                    y=90+i*23
+                    if i==row:
+                        box(20,y-3,600,22,(55,46,32))
+                        box(20,y-3,3,22,(255,202,100))
                     val=draft[key]
                     if key in ('Limiter','Monitor'):val='ON' if val else 'OFF'
-                    label(key,y)
-                    label(str(val),y,386,mint)
-                label('%.2f GB   %s free'%(preview[1]/1e9,preview[2]),420)
-                label(note,450,24,mint)
+                    label(key,y,32,white if i==row else dim,350,scale=.92)
+                    label(str(val),y,386,gold if i==row else white,220,scale=.92,align='right')
+                label(note or '%.2f GB   %s  %s'%(preview[1]/1e9,remaining(preview[2],lang),tr('free')),410,24,red if note else dim,scale=.86)
+                controls(446,('A','Save'),('B','Cancel'))
             elif page=='name':
-                label('RENAME    '+selected.suffix,80,24,mint)
+                label(tr('RENAME')+'    '+selected.suffix,80,24,gold)
                 label(text+'_',150)
-                label(alphabet[cursor:].ljust(1)[:24],215,80,mint)
+                label(alphabet[cursor:].ljust(1)[:24],215,80,gold)
                 label('^',240,80)
-                label('Left/Right Pick   A Add   X Erase',340)
-                label('START Save    B Cancel',390)
-                label(note,440)
+                label(note,305,24,red)
+                controls(373,('← →','Select character'),('A','Add'),('X','Backspace'),('B','Cancel'),('START','Save'))
             elif page in ('remove','confirm'):
-                label('Silim mi?' if page=='confirm' else 'Recording options',94,24,red)
-                label(selected.name,150)
-                label(selected.name[37:],178)
+                label('Delete this recording?' if page=='confirm' else 'Recording options',94,24,red if page=='confirm' else gold,scale=1.25)
+                label(selected.name[:37],150,literal=True)
+                label(selected.name[37:],178,literal=True)
                 if page=='confirm':
                     label('Cannot be undone',240,24,red)
-                    label('A Yes, delete    B Cancel',320)
+                    controls(408,('A','Yes, delete'),('B','Cancel'))
                 else:
-                    label('A Archive',240,24,mint)
-                    label('X Delete permanently',288,24,red)
-                    label('B Cancel',350)
+                    controls(388,('A','Archive'),('B','Cancel'),('X','Delete permanently'))
 
             elif a:
                 mode='PLAY' if a.play else 'REC' if a.write else 'ARMED'
                 if a.pause:mode='PAUSE'
                 if not a.ready:mode='OPEN'
                 if a.end:mode='SAVE'
-                label(mode+'   '+clock(a.offset+a.frames/a.rate),78,24,red if a.write else mint)
-                label('%+.1f dBFS'%a.db,78,342)
-                if now<a.clip:label('CLIP',78,548,red)
+                label(mode,79,24,red if a.write else gold,164)
+                label(clock(a.offset+a.frames/a.rate),79,196,white,195,scale=1.65,align='center')
+                label('%+.1f dBFS'%a.db,79,412,white,204,align='right')
+                if now<a.clip:label('CLIP',100,510,red,106,scale=.75,align='right')
                 for n in range(37):
-                    color=(36,57,79)
+                    color=(44,47,51)
                     if n<(60+a.db)*37/60:
                         color=(68,226,179) if n<29 else (252,189,62) if n<34 else (255,83,85)
-                    box(24+n*16,122,12,30,color)
-                box(24+int((60+a.high)*9.8),116,2,43,(255,255,255))
-                label('-60      -45      -30     -15     0',166)
-                box(24,245,592,1)
-                for j,h in enumerate(tuple(a.trace)):box(24+8*j,245-h*2,5,4*h,(94,203,191))
-                label(a.play.name if a.play else '%s  %+d dB   %s'%(c['Mode'],c['Gain dB'],c['Format']),316)
+                    box(24+n*16,130,12,18,color)
+                box(24+int((60+a.high)*9.8),124,2,30,(255,255,255))
+                for n,value in enumerate((-60,-45,-30,-15,0)):
+                    label(str(value),158,24+n*145,dim,scale=.78)
+                box(24,185,592,112,(24,26,30))
+                box(24,241,592,0)
+                for j,h in enumerate(tuple(a.trace)):box(26+8*j,241-h*2,3,4*h,(255,202,100))
+                label(a.play.name if a.play else '%s  %+d dB   %s'%(tr(c['Mode']),c['Gain dB'],c['Format']),316,literal=True)
                 if a.path and a.path.exists():label('%.2f MB'%(a.path.stat().st_size/1e6),352)
                 if not a.play and a.input_name:
                     source_text='%d Hz  %s'%(a.rate,a.input_name)
-                    label(source_text,352,616-16*len(source_text),mint)
-                label('A Record' if mode=='ARMED' else 'A Pause/Resume   B Stop',402,24,mint)
-                label('Left/Right Seek' if a.play else 'L1/R1 Gain    B Stop & Save',442)
+                    label(source_text,352,260,dim,356,align='right')
+                if not a.end:
+                    controls(402,('A','Record' if not a.play and not a.write else 'Resume' if a.pause else 'Pause'),
+                             ('B','Stop and save' if a.write else 'Stop'),
+                             ('← →','Seek') if a.play else ('L1/R1','Adjust gain'),('SELECT','Exit'))
             else:
-                label('%s %s  %d Hz  %s'%(c['Mode'],c['Format'],c['Rate Hz'],mic_name),68,24,mint)
+                label('%s   /   %s   /   %d Hz'%(tr(c['Mode']),c['Format'],c['Rate Hz']),68,24,dim,367,scale=.9)
+                label(mic_name,68,400,gold,216,scale=.9,align='right')
                 first=idx//6*6
                 for j,f in enumerate(files[first:first+6],first):
-                    y=110+(j-first)*36
-                    if j==idx:box(16,y-6,604,28)
+                    y=102+(j-first)*30
+                    if j==idx:
+                        box(20,y-6,600,28,(55,46,32))
+                        box(20,y-6,3,28,(255,202,100))
                     size=cache.get(f)
                     title=f.stem.removeprefix('REC_')
-                    label(title[:36-len(size)],y)
-                    label(size,y,616-16*len(size),mint)
+                    label(f.suffix[1:].upper(),y,32,gold if j==idx else dim,49,scale=.74)
+                    label(title[:35],y,91,white,282,True,.95)
+                    length,_,mb=size.partition(' ')
+                    label(length,y,376,gold if j==idx else dim,100,scale=.88,align='right')
+                    label(mb,y,484,dim,122,scale=.86,align='right')
                 if not files:label('No recordings',170)
-                label(note,336,24,red if 'error' in note.lower() else mint)
-                label('A Record  X Play  Y Delete  R2 Arm',382)
-                label('L2 Rename   START Settings',414)
-                label('SELECT Exit',446)
+                label(note,292,24,red if 'error' in note.lower() else dim,460,scale=.86)
+                if files:label('%d / %d'%(idx+1,len(files)),292,490,dim,126,scale=.85,align='right')
+                blank=('','')
+                controls(338,('A','Record'),('X','Play') if files else blank,
+                         ('L2','Rename') if files else blank,('Y','Delete options') if files else blank,
+                         ('↑ ↓','Browse') if files else blank,('R2','Arm pre-record') if c['Pre-record s'] else blank,
+                         ('START','SETTINGS'),('SELECT','Exit'))
             p.display.flip()
-            time.sleep(.035 if a else .075)
+            time.sleep(.05 if a else .075)
     finally:
         if a:
             a.end=True

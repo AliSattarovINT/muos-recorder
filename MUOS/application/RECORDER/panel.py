@@ -10,26 +10,73 @@ for f in (s.SDL_CreateWindow,s.SDL_CreateRenderer,s.SDL_JoystickOpen):
 FULLSCREEN=1
 QUIT,KEYDOWN,JOYAXISMOTION,JOYHATMOTION,JOYBUTTONDOWN=256,768,1536,1538,1539
 K_UP,K_DOWN,K_a,K_b,K_x,K_y,K_ESCAPE=1073741906,1073741905,97,98,120,121,27
-quit=s.SDL_Quit
+ttf=c.CDLL('libSDL2_ttf-2.0.so.0')
+for f in (ttf.TTF_OpenFont,ttf.TTF_RenderUTF8_Blended,s.SDL_CreateTextureFromSurface):
+    f.restype=c.c_void_p
+fonts={}
+textures={}
+language='English'
+def quit():
+    for tex,_,_ in textures.values():s.SDL_DestroyTexture(tex)
+    textures.clear()
+    for font in fonts.values():ttf.TTF_CloseFont(font)
+    fonts.clear()
+    ttf.TTF_Quit()
+    s.SDL_Quit()
 def init():
     if s.SDL_Init(0x220)<0:
         raise RuntimeError('SDL init')
+    if ttf.TTF_Init():raise RuntimeError('SDL_ttf init')
 def window(size,flags):
     global r
     w=c.c_void_p(s.SDL_CreateWindow(b'RECORDER',0,0,640,480,flags))
     r=c.c_void_p(s.SDL_CreateRenderer(w,-1,0))
     if not r: raise RuntimeError('SDL renderer')
-    s.SDL_RenderSetLogicalSize(r,320,240)
+    s.SDL_RenderSetLogicalSize(r,640,480)
     return SimpleNamespace(fill=fill,blit=blit)
 def fill(rgb):
     s.SDL_SetRenderDrawColor(r,*rgb,255)
     s.SDL_RenderClear(r)
-def blit(data,pos):
+def face(text):
+    name='liberation/LiberationSans-Bold.ttf'
+    if language in ('简体中文','日本語') or any(ord(ch)>0x2fff for ch in text):
+        name='truetype/noto/NotoSans%s-VF.ttf'%('JP' if language=='日本語' else 'SC')
+    if name not in fonts:
+        font=c.c_void_p(ttf.TTF_OpenFont(('/usr/share/fonts/'+name).encode(),20))
+        if not font:raise RuntimeError(name)
+        if 'Noto' in name:ttf.TTF_SetFontStyle(font,1)
+        fonts[name]=font
+    return fonts[name]
+
+def blit(data,pos,width=None,scale=1,align='left'):
     text,color=data
-    g.stringRGBA(r,pos[0]//2,pos[1]//2,text[:38].encode('ascii','replace'),*bytes.fromhex(color[1:]),255)
+    if not text:return
+    key=(language,text,color)
+    if key not in textures:
+        font=face(text)
+        rgba=int.from_bytes(bytes.fromhex(color[1:]+'ff'),'little')
+        surface=c.c_void_p(ttf.TTF_RenderUTF8_Blended(font,text.encode(),c.c_uint(rgba)))
+        if not surface:return
+        tex=c.c_void_p(s.SDL_CreateTextureFromSurface(r,surface))
+        s.SDL_FreeSurface(surface)
+        if not tex:return
+        w,h=c.c_int(),c.c_int()
+        s.SDL_QueryTexture(tex,None,None,c.byref(w),c.byref(h))
+        if len(textures)>=180:
+            old=textures.pop(next(iter(textures)))
+            s.SDL_DestroyTexture(old[0])
+        textures[key]=(tex,w.value,h.value)
+    tex,w,h=textures[key]
+    x,y=pos
+    span=width or 620-x
+    w,h=min(round(w*scale),span),round(h*scale)
+    if align=='right':x+=span-w
+    if align=='center':x+=(span-w)//2
+    dest=(c.c_int*4)(x,y+8-h//2,w,h)
+    s.SDL_RenderCopy(r,tex,None,dest)
 def rect(screen,color,box):
     x,y,w,h=box
-    g.boxRGBA(r,x//2,y//2,(x+w)//2,(y+h)//2,*color,255)
+    g.boxRGBA(r,x,y,x+w,y+h,*color,255)
 def sdl_events():
     b=c.create_string_buffer(64)
     while s.SDL_PollEvent(b):
