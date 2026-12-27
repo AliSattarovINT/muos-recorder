@@ -137,7 +137,7 @@ Thanks for giving my little project a try!
 
 ## Azərbaycan dilində
 
-**Salam, xoş gəlmisiniz!**
+**Salam, əziz həmvətənlilərim, xoş gəlmisiniz!**
 
 Bu balaca konsolun ekranı da var, düymələri də, üstəlik, iki yaddaş kartı üçün yeri var. Bir gün düşündüm ki, görəsən, qulaqlığımı qoşub bununla səs də yaza bilərəm? **RECORDER** elə bu sualdan yarandı.
 
