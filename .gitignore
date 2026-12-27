@@ -1,0 +1,8 @@
+.DS_Store
+__pycache__/
+*.ko
+*.wav
+*.mp3
+settings.json
+*.zip
+*.log

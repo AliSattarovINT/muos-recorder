@@ -1,0 +1,103 @@
+# RECORDER for muOS
+
+**A pocket voice recorder for the Anbernic RG35XX SP** · v2.0.1 · **Author: Ali Sattarov**
+
+**[Download RECORDER 2.0.1 for muOS](https://github.com/AliSattarovINT/muos-recorder/releases/download/v2.0.1/RECORDER-2.0.1-muOS.zip)** · [Installation](#install) · [Controls](#controls) · [Azərbaycan dilində](#azərbaycan-dilində)
+
+Plug in a USB-C microphone, press **A** to record, then **B** to save. Press **X** to hear the take. RECORDER puts a live peak meter, a waveform and the remaining recording time on the handheld’s screen. Recordings stay on your SD card.
+
+Use it for voice memos, interviews, rehearsal notes or field recordings. If you’re waiting for a sound you can’t predict, enable five-second pre-record and press **R2**. The rolling buffer keeps the last few seconds in memory until you press **A**.
+
+| Tested setup | Details |
+|---|---|
+| Handheld | Anbernic RG35XX SP, 640 × 480 |
+| Firmware | muOS 2601.0 Jacaranda, Linux 4.9.170, aarch64 |
+| Microphone | Apple USB-C EarPods via PipeWire |
+| Recording | Mono, 44.1 or 48 kHz, 16-bit WAV or MP3 at 128, 192 or 320 kbps |
+| Storage | SD1 or SD2, selected in Settings |
+
+Other devices and firmware builds are unverified. The 3.5 mm jack exposed playback only on the tested unit.
+
+## Install
+
+1. Download **RECORDER-2.0.1-muOS.zip** from Releases and extract it on your computer. Back up your card first.
+2. Copy the **RECORDER** folder from `MUOS/application/` into the same path on SD1. Keep the existing MUOS folder and other apps. On an upgrade, preserve your own `settings.json`.
+3. If USB capture already works, skip the driver. If it doesn’t, see [USB audio setup](#usb-audio-setup) below.
+4. Safely eject the card, boot muOS and open **Applications → RECORDER**. Connect your microphone. Its name should appear beside the sample rate.
+5. Make a short test recording. Speak, watch the meter, press **B**, wait for **Saved**, then select the file and press **X**.
+
+The app expects Python 3.11 with audioop, SDL2, SDL2_gfx, PipeWire, wpctl, pw-record, pw-play, aplay, FFmpeg with libmp3lame and ffprobe. It reads the built-in muOS-Keys controller directly.
+
+## USB audio setup
+
+Some Jacaranda installations lack USB audio support. The optional helper retrieves three third-party Linux kernel modules from [lorencouse’s RG35XX SP project](https://github.com/lorencouse/muos-rg35xx-sp-bluetooth/tree/39eb5b2f1cb0f2931bc6d1c183d9562945aa1a16/MUOS/application/Bluetooth/modules). The binaries are **not included** in this distribution.
+
+**Only for the tested kernel build.** Check `uname -r` and `uname -v` on your handheld. They must match `4.9.170` and `#11 SMP PREEMPT Wed Dec 24 23:14:11 CST 2025`. Kernel modules run with full privileges. A mismatch or driver fault can freeze the device. Review the source and helper before proceeding.
+
+From the extracted folder on your computer, use Python 3 to download and verify the modules.
+
+```sh
+python3 fetch_usb.py
+```
+
+Copy the resulting `MUOS/application/RECORDER/modules/` to that same location on SD1. Copy `MUOS/init/recorder-usb.sh` into SD1’s `MUOS/init/`. Enable **Configuration → Advanced Settings → User Init Scripts** and reboot. The script checks the build and file hashes before loading the modules. Never force-load them.
+
+### Optional EarPods integration
+
+Copy either script from `MUOS/init/` to the same folder on SD1, enable User Init Scripts and reboot. These services run system-wide, even when RECORDER is closed.
+
+- **recorder-route.sh** selects EarPods when connected and the built-in speaker when disconnected. Lower the volume before unplugging.
+- **earpods-remote.sh** handles inline volume and centre-button events. A single click starts or stops recording in RECORDER. Outside RECORDER it also supports Songo#5 controls. Omit this script if another service handles your remote.
+
+To disable a helper, move its script out of the init folder and reboot. Keep your recordings folder when uninstalling.
+
+## Controls
+
+| Button | Action |
+|---|---|
+| A | Record, pause or resume |
+| B | Stop and save, or cancel a menu |
+| X | Play the highlighted file |
+| ↑ / ↓ | Browse files or settings |
+| ← / → | Seek during playback or change a setting |
+| L1 / R1 | Adjust digital gain while recording |
+| L2 | Rename a take. Pick characters with ← / →, add with A, erase with X, save with START |
+| R2 | Arm the five-second buffer when enabled |
+| Y | A archives the file. X opens permanent deletion. At “Silim mi?” press A to delete or B to cancel |
+| START | Settings. A saves, B or START cancels |
+| SELECT | Exit |
+
+## Choosing a recording setup
+
+Start with **Voice** for notes. **Concert** starts at −18 dB digital gain, **Interview** at −3 dB and **Nature** at +3 dB. **Manual** lets you adjust gain, limiter and low-cut filter yourself. The live dBFS meter holds peaks and flags clipping. Digital gain cannot repair distortion that already happened in the microphone. Check a loud passage before a full take.
+
+At 48 kHz, mono WAV uses about **346 MB per hour**. For longer sessions, 128 kbps MP3 uses roughly **58 MB per hour**. The header estimates total card capacity after a 64 MB reserve. Each take stops after three hours. The battery threshold and screen timeout are adjustable.
+
+Closing the lid during recording can turn off the backlight. Disable system lid suspend and idle sleep first, then test on your own unit. A sleeping console cannot keep recording. Monitoring is optional and may introduce latency.
+
+## Finding your recordings
+
+SD1 uses `/mnt/mmc/ROMS/RECORDER/`. SD2 uses `/mnt/sdcard/ROMS/RECORDER/`. Switching cards changes the list without moving existing takes. Archived files live under `.archive/` in that card’s recording folder. Open hidden folders in a file manager to recover them.
+
+## Troubleshooting
+
+- **No mic** — check the USB connection, driver compatibility and PipeWire input. A working headphone output alone does not confirm microphone access.
+- **Empty or unreadable file** — preserve the original before troubleshooting. A zero-byte file contains no recoverable samples.
+- **Frozen USB audio** — avoid repeated mixer commands. Save other work and use a normal restart. A driver lockup occurred during development. Long sessions, every headset and every lid configuration have not been validated.
+- **Reporting a bug** — include the firmware, kernel build, microphone model and steps to reproduce. Leave private recordings and credentials out of public issues.
+
+## Why I built RECORDER
+
+The RG35XX SP already has a screen, physical controls and space for two SD cards. I wanted to use those same buttons to capture a voice note, check a rehearsal take or record a short interview without reaching for a phone. With a compatible USB microphone, the handheld can record and play back audio offline.
+
+For a first take, try **Voice · WAV · 48000 Hz**. Check that the input name appears beside the sample rate. Record ten seconds of speech, stop, then listen back before starting a longer session. If the meter repeatedly flashes **CLIP**, move the microphone farther from the source and try again.
+
+## Azərbaycan dilində
+
+**RECORDER** Anbernic RG35XX SP konsolunu cib diktofonuna çevirən muOS tətbiqidir. USB-C mikrofonla səsli qeydləri, müsahibələri və məşqləri WAV və ya MP3 formatında saxlaya bilərsiniz. Yazılar seçdiyiniz SD kartda qalır. Səs yazmaq üçün internet tələb olunmur.
+
+**A** ilə yazıya başlayın, **B** ilə saxlayın, **X** ilə dinləyin. **START** menyusunda mikrofon səviyyəsini, formatı və yaddaş kartını seçin.
+
+## Author and credits
+
+**Ali Sattarov** created RECORDER for the RG35XX SP. Independent community project. Thanks to the muOS, PipeWire, ALSA, FFmpeg and SDL communities and the authors of the linked USB audio modules.
