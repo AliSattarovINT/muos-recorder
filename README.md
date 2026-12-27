@@ -4,7 +4,11 @@
 
 **[Download RECORDER 2.1.0](https://github.com/AliSattarovINT/muos-recorder/releases/download/v2.1.0/RECORDER-2.1.0-muOS.zip)** · [Installation](#install) · [Controls](#controls) · [Azərbaycan dilində](#azərbaycan-dilində)
 
-Plug in a USB-C microphone, press **A** to record, then **B** to save. Press **X** to hear the take. RECORDER puts a live peak meter, a waveform and the remaining recording time on the handheld’s screen. Recordings stay on your SD card.
+**Salam!** I’m Ali Sattarov. I’m Azerbaijani, and *salam* is how we say hello back home.
+
+RECORDER started with a question I had while looking at my little flip console. Could I plug my EarPods into it and use the mic to record a voice memo?
+
+It turns out I could. If you have an RG35XX SP running muOS and a compatible USB-C mic, give it a try. Press **A** to record, say a few words, then press **B** to save. Pick your recording and press **X** to hear it back. Everything stays on your SD card, and you can record offline.
 
 ## On the RG35XX SP
 
@@ -31,7 +35,9 @@ Captured directly on an Anbernic RG35XX SP running RECORDER 2.1.0. The recording
 
 ## What you can record
 
-Use it for voice memos, interviews, rehearsal notes or field recordings. If you’re waiting for a sound you can’t predict, enable five-second pre-record and press **R2**. The rolling buffer keeps the last few seconds in memory until you press **A**.
+You can grab a quick voice memo, record a rehearsal or sit down with someone for an interview. The live meter and waveform show you what the mic is picking up, and the screen tells you how much recording time you have left.
+
+If you’ve ever hit Record just as a bird finished singing, try the five-second pre-record option. Turn it on and press **R2** to start listening. When you press **A**, RECORDER includes the last few seconds it heard.
 
 | Tested setup | Details |
 |---|---|
@@ -41,7 +47,7 @@ Use it for voice memos, interviews, rehearsal notes or field recordings. If you�
 | Recording | Mono, 44.1 or 48 kHz, 16-bit WAV or MP3 at 128, 192 or 320 kbps |
 | Storage | SD1 or SD2, selected in Settings |
 
-Other devices and firmware builds are unverified. The 3.5 mm jack exposed playback only on the tested unit.
+I tested RECORDER with the setup above. On my SP, the 3.5 mm jack worked for playback only. I haven’t tested other handhelds or firmware builds yet.
 
 ## Install
 
@@ -117,9 +123,17 @@ SD1 uses `/mnt/mmc/ROMS/RECORDER/`. SD2 uses `/mnt/sdcard/ROMS/RECORDER/`. Switc
 
 ## Why I built RECORDER
 
-The RG35XX SP already has a screen, physical controls and space for two SD cards. I wanted to use those same buttons to capture a voice note, check a rehearsal take or record a short interview without reaching for a phone. With a compatible USB microphone, the handheld can record and play back audio offline.
+I wanted to be able to flip open my SP, press a button and get an idea down before I forgot it. I also wanted to hear a rehearsal back without having to reach for my phone. The SP already had a screen, buttons I could find by feel and room for two SD cards. It seemed a shame to leave all that in my pocket.
 
-For a first take, try **Voice · WAV · 48000 Hz**. Check that the input name appears beside the sample rate. Record ten seconds of speech, stop, then listen back before starting a longer session. If the meter repeatedly flashes **CLIP**, move the microphone farther from the source and try again.
+One of my favourite things about building RECORDER was getting to open the settings on this little handheld and see **Azərbaycan dili** there. There’s something special about seeing a device you use every day speak your own language. I hope you get a little of that feeling too.
+
+If you’re trying it for the first time, I’d start with **Voice · WAV · 48000 Hz**. Look for your mic’s name next to the sample rate, record ten seconds of speech and listen back. If **CLIP** keeps flashing, move the mic a little farther away and try again.
+
+I’d love to hear what you end up recording with your SP. [Drop me a note on GitHub](https://github.com/AliSattarovINT/muos-recorder/issues), even if it’s just to tell me which mic worked for you. That might help the next person who comes along with the same question I had.
+
+Thanks for giving my little project a try!
+
+**Ali Sattarov**
 
 ## Azərbaycan dilində
 
