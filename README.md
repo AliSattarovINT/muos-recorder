@@ -6,6 +6,20 @@
 
 Plug in a USB-C microphone, press **A** to record, then **B** to save. Press **X** to hear the take. RECORDER puts a live peak meter, a waveform and the remaining recording time on the handheld’s screen. Recordings stay on your SD card.
 
+## On the RG35XX SP
+
+<p align="center">
+  <img src="docs/screenshots/playback.png" width="640" alt="RECORDER playing a voice memo with a live dBFS meter, peak marker and waveform">
+</p>
+
+| Recording library | Settings |
+|:---:|:---:|
+| [![Recording list showing duration, size and free recording time](docs/screenshots/library.png)](docs/screenshots/library.png) | [![Settings for gain, limiter, filters, storage, format and pre-record](docs/screenshots/settings.png)](docs/screenshots/settings.png) |
+
+Captured directly on an Anbernic RG35XX SP running RECORDER 2.0.1 with sample files. The library shows **No mic** because the USB microphone was unplugged. You can still browse and play saved takes.
+
+## What you can record
+
 Use it for voice memos, interviews, rehearsal notes or field recordings. If you’re waiting for a sound you can’t predict, enable five-second pre-record and press **R2**. The rolling buffer keeps the last few seconds in memory until you press **A**.
 
 | Tested setup | Details |
